@@ -1,34 +1,46 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import App from './App';
-import ProjectsShowcase from './components/sections/ProjectsShowcase';
-import DepthRibbon from './components/sections/DepthRibbon';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { getSiteLanguage, setSiteLanguage } from './useLanguage';
+import { translatePage } from './pageTranslations';
+import '../css/app.css';
 
 /* ─── Lenis Smooth Scroll ─── */
 import Lenis from 'lenis';
 import 'lenis/dist/lenis.css';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const lenis = new Lenis({
   duration: 1.2,
   easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
   smoothWheel: true,
 });
-function raf(time) {
-  lenis.raf(time);
-  requestAnimationFrame(raf);
-}
-requestAnimationFrame(raf);
+lenis.on('scroll', ScrollTrigger.update);
+gsap.ticker.add((time) => lenis.raf(time * 1000));
+gsap.ticker.lagSmoothing(0);
 
 /* ─── Mount React ─── */
 const rootEl = document.getElementById('react-root');
 if (rootEl) {
-  createRoot(rootEl).render(<App />);
+  import('./App').then(({ default: App }) => {
+    createRoot(rootEl).render(<App />);
+  });
 }
 
 /* ─── Page Projets : carrousel + étude de cas ─── */
 const projectsRoot = document.getElementById('projects-showcase-root');
 if (projectsRoot) {
-  createRoot(projectsRoot).render(<ProjectsShowcase />);
+  import('./components/sections/ProjectsShowcase').then(({ default: ProjectsShowcase }) => {
+    createRoot(projectsRoot).render(<ProjectsShowcase />);
+    const projectTranslationsObserver = new MutationObserver(() => translatePage(getSiteLanguage()));
+    projectTranslationsObserver.observe(projectsRoot, {
+      childList: true,
+      characterData: true,
+      subtree: true,
+    });
+  });
 }
 
 /* ─── Page Parcours : ruban de certifications 3D ─── */
@@ -41,7 +53,15 @@ if (certRoot) {
     certItems = [];
   }
   if (certItems.length) {
-    createRoot(certRoot).render(<DepthRibbon items={certItems} />);
+    import('./components/sections/DepthRibbon').then(({ default: DepthRibbon }) => {
+      createRoot(certRoot).render(<DepthRibbon items={certItems} />);
+      const certificationTranslationsObserver = new MutationObserver(() => translatePage(getSiteLanguage()));
+      certificationTranslationsObserver.observe(certRoot, {
+        childList: true,
+        characterData: true,
+        subtree: true,
+      });
+    });
   }
 }
 
@@ -160,12 +180,105 @@ if (pillLinks && pillIndicator) {
   });
 }
 
+const languageToggle = document.getElementById('languageToggle');
+const setLanguageLabels = (language) => {
+  document.querySelectorAll('[data-fr][data-en]').forEach((element) => {
+    const text = element.dataset[language === 'en' ? 'en' : 'fr'];
+    if (element.classList.contains('pill-cv')) {
+      const label = element.querySelector('span');
+      if (label) label.textContent = text;
+      else element.textContent = text;
+      element.setAttribute('aria-label', language === 'en' ? 'Download my résumé' : 'Télécharger mon CV');
+    } else if (element.classList.contains('floating-whatsapp')) {
+      const label = element.querySelector('.floating-whatsapp-label');
+      if (label) label.textContent = text;
+      element.setAttribute('aria-label', language === 'en' ? 'Chat with me on WhatsApp' : 'Discuter avec moi sur WhatsApp');
+    } else {
+      element.textContent = text;
+    }
+  });
+
+  if (languageToggle) {
+    languageToggle.querySelector('.pill-language-current').textContent = language.toUpperCase();
+    languageToggle.querySelector('.pill-language-other').textContent = language === 'en' ? 'FR' : 'EN';
+    languageToggle.setAttribute('aria-pressed', String(language === 'en'));
+    languageToggle.setAttribute('aria-label', language === 'en' ? 'Switch to French' : 'Switch to English');
+  }
+
+  const menuButton = document.getElementById('menuBtn');
+  if (menuButton) {
+    const isOpen = menuButton.getAttribute('aria-expanded') === 'true';
+    menuButton.setAttribute('aria-label', language === 'en'
+      ? (isOpen ? 'Close menu' : 'Open menu')
+      : (isOpen ? 'Fermer le menu' : 'Ouvrir le menu'));
+  }
+
+  document.getElementById('themeToggle')?.setAttribute(
+    'aria-label',
+    language === 'en' ? 'Toggle theme' : 'Changer de thème',
+  );
+};
+
+const currentLanguage = getSiteLanguage();
+document.documentElement.lang = currentLanguage;
+setLanguageLabels(currentLanguage);
+translatePage(currentLanguage);
+languageToggle?.addEventListener('click', () => {
+  const nextLanguage = getSiteLanguage() === 'fr' ? 'en' : 'fr';
+  setSiteLanguage(nextLanguage);
+  setLanguageLabels(nextLanguage);
+  translatePage(nextLanguage);
+});
+
 /* ─── Mobile menu ─── */
 const menuBtn = document.getElementById('menuBtn');
 const navLinksEl = document.getElementById('navLinks');
 if (menuBtn && navLinksEl) {
-  menuBtn.addEventListener('click', () => navLinksEl.classList.toggle('open'));
-  navLinksEl.querySelectorAll('a').forEach(a => a.addEventListener('click', () => navLinksEl.classList.remove('open')));
+  const closeMenu = () => {
+    navLinksEl.classList.remove('open');
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-label', getSiteLanguage() === 'en' ? 'Open menu' : 'Ouvrir le menu');
+    const icon = menuBtn.querySelector('i');
+    if (icon) icon.className = 'bi bi-list';
+  };
+
+  menuBtn.addEventListener('click', () => {
+    const isOpen = navLinksEl.classList.toggle('open');
+    menuBtn.setAttribute('aria-expanded', String(isOpen));
+    menuBtn.setAttribute('aria-label', isOpen
+      ? (getSiteLanguage() === 'en' ? 'Close menu' : 'Fermer le menu')
+      : (getSiteLanguage() === 'en' ? 'Open menu' : 'Ouvrir le menu'));
+    const icon = menuBtn.querySelector('i');
+    if (icon) icon.className = isOpen ? 'bi bi-x-lg' : 'bi bi-list';
+  });
+  navLinksEl.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+  document.addEventListener('click', (event) => {
+    if (nav && !nav.contains(event.target)) closeMenu();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') closeMenu();
+  });
+  window.addEventListener('resize', () => {
+    if (window.innerWidth > 1100) closeMenu();
+  });
+}
+
+/* ─── WhatsApp shortcut: reveal after meaningful page progress ─── */
+const floatingWhatsApp = document.getElementById('floatingWhatsApp');
+if (floatingWhatsApp) {
+  const revealWhatsApp = () => {
+    const scrollableHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+    const scrollProgress = scrollableHeight > 0 ? window.scrollY / scrollableHeight : 0;
+    if (scrollProgress >= 0.3) {
+      floatingWhatsApp.classList.add('is-visible');
+      window.removeEventListener('scroll', revealWhatsApp);
+      window.removeEventListener('resize', revealWhatsApp);
+    }
+  };
+
+  window.addEventListener('scroll', revealWhatsApp, { passive: true });
+  window.addEventListener('resize', revealWhatsApp, { passive: true });
+  requestAnimationFrame(() => requestAnimationFrame(revealWhatsApp));
 }
 
 /* ─── Mouse trailer ─── */
@@ -199,7 +312,12 @@ document.querySelectorAll('[data-toast]').forEach(el => {
 const themeToggle = document.getElementById('themeToggle');
 const themeIcon = document.getElementById('themeIcon');
 if (themeToggle && themeIcon) {
-  const saved = localStorage.getItem('theme');
+  let saved = null;
+  try {
+    saved = localStorage.getItem('theme');
+  } catch (error) {
+    // Theme switching remains available even when browser storage is disabled.
+  }
   if (saved === 'light') {
     document.body.classList.add('light');
     themeIcon.className = 'bi bi-sun-fill';
@@ -208,7 +326,11 @@ if (themeToggle && themeIcon) {
     document.body.classList.toggle('light');
     const isLight = document.body.classList.contains('light');
     themeIcon.className = isLight ? 'bi bi-sun-fill' : 'bi bi-moon-stars-fill';
-    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    try {
+      localStorage.setItem('theme', isLight ? 'light' : 'dark');
+    } catch (error) {
+      // The selected theme remains applied for the current page.
+    }
   });
 }
 
