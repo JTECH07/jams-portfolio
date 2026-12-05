@@ -1,120 +1,339 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import ScrollReveal from '../ui/ScrollReveal';
-import TextReveal from '../ui/TextReveal';
-import ParallaxImage from '../ui/ParallaxImage';
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import useLanguage from '../../useLanguage';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const projects = [
   {
     num: '01',
+    year: '2025',
+    category: { fr: 'Plateforme web', en: 'Web platform' },
     img: '/images/gwb.png',
     alt: 'Green World Builders',
     tags: ['MySQL', 'PHP'],
     title: 'Green World Builders',
-    desc: 'Plateforme web avec gestion de produits, commandes et dashboard analytique.',
+    desc: {
+      fr: 'Plateforme web avec gestion de produits, commandes et tableau de bord analytique.',
+      en: 'A web platform for managing products, orders, and analytics.',
+    },
   },
   {
     num: '02',
+    year: '2025',
+    category: { fr: 'Intelligence artificielle', en: 'Artificial intelligence' },
     img: '/images/recognize_face.webp',
-    alt: 'Reconnaissance Faciale',
+    alt: { fr: 'Projet de reconnaissance faciale', en: 'Facial recognition project' },
     tags: ['Python', 'OpenCV', 'ML'],
-    title: 'Reconnaissance Faciale',
-    desc: "Vision par ordinateur pour vérification d'identité sécurisée.",
+    title: { fr: 'Reconnaissance faciale', en: 'Facial recognition' },
+    desc: {
+      fr: "Vision par ordinateur pour une vérification d'identité sécurisée.",
+      en: 'Computer vision for secure identity verification.',
+    },
   },
   {
     num: '03',
+    year: '2025',
+    category: { fr: 'E-commerce', en: 'E-commerce' },
     img: '/images/agrimarket.png',
     alt: 'Agrimarket',
     tags: ['PHP', 'MySQL'],
-    title: 'Agrimarket E-commerce',
-    desc: 'Vente en ligne connectant producteurs agro et restaurants.',
+    title: 'Agrimarket',
+    desc: {
+      fr: 'Une place de marché qui connecte les producteurs agricoles aux restaurants.',
+      en: 'A marketplace connecting agricultural producers with restaurants.',
+    },
   },
   {
     num: '04',
+    year: '2025',
+    category: { fr: 'Application mobile', en: 'Mobile application' },
     img: '/images/uatm-paiements.png',
-    alt: 'Gestion Scolaire',
+    alt: { fr: 'Application mobile de gestion scolaire', en: 'School management mobile app' },
     tags: ['Dart', 'Flutter', 'Firebase'],
-    title: 'App Mobile Scolaire',
-    desc: 'Gestion des paiements et inscriptions étudiants.',
+    title: { fr: 'App mobile scolaire', en: 'School management app' },
+    desc: {
+      fr: 'Une application mobile pour simplifier les paiements et inscriptions étudiantes.',
+      en: 'A mobile app that simplifies student payments and enrollment.',
+    },
   },
 ];
 
-const grid = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } };
-const card = {
-  hidden: { opacity: 0, y: 50 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98] } },
-};
+const localized = (value, language) => (
+  typeof value === 'string' ? value : value[language]
+);
 
 export default function ProjectsSection() {
+  const language = useLanguage();
+  const isEnglish = language === 'en';
+  const sectionRef = useRef(null);
+  const cursorRef = useRef(null);
+  const progressRef = useRef(null);
+  const counterRef = useRef(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return undefined;
+
+    const previousSection = section.previousElementSibling;
+    const depthShade = previousSection?.querySelector('.projects-depth-shade');
+
+    const cards = gsap.utils.toArray('.project-card-editorial', section);
+    const cursor = cursorRef.current;
+    const progressBar = progressRef.current;
+    const counter = counterRef.current;
+    const mm = gsap.matchMedia();
+    const cleanups = [];
+    const cursorX = cursor ? gsap.quickTo(cursor, 'x', { duration: 0.32, ease: 'power3.out' }) : null;
+    const cursorY = cursor ? gsap.quickTo(cursor, 'y', { duration: 0.32, ease: 'power3.out' }) : null;
+    let activeIndex = -1;
+
+    if (cursor) gsap.set(cursor, { xPercent: -50, yPercent: -50, autoAlpha: 0, scale: 0.7 });
+
+    mm.add(
+      {
+        desktop: '(min-width: 769px)',
+        mobile: '(max-width: 768px)',
+      },
+      (context) => {
+        const { desktop } = context.conditions;
+        const sectionTransition = {
+          trigger: section,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+        };
+
+        if (desktop) {
+          if (previousSection) {
+            gsap.fromTo(previousSection, { scale: 1 }, {
+              scale: 0.95,
+              ease: 'none',
+              scrollTrigger: sectionTransition,
+            });
+          }
+          if (depthShade) {
+            gsap.fromTo(depthShade, { opacity: 0 }, {
+              opacity: 0.42,
+              ease: 'none',
+              scrollTrigger: sectionTransition,
+            });
+          }
+          gsap.fromTo(section, {
+            borderTopLeftRadius: 40,
+            borderTopRightRadius: 40,
+          }, {
+            borderTopLeftRadius: 0,
+            borderTopRightRadius: 0,
+            ease: 'none',
+            scrollTrigger: sectionTransition,
+          });
+
+          cards.forEach((card, index) => {
+            gsap.fromTo(card, {
+              y: 48,
+              scale: 0.965,
+              transformOrigin: 'center top',
+            }, {
+              y: 0,
+              scale: 1,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top bottom',
+                end: 'top 38%',
+                scrub: true,
+              },
+            });
+            gsap.fromTo(card.querySelector('.project-image-parallax'), {
+              yPercent: -4,
+            }, {
+              yPercent: 4,
+              ease: 'none',
+              scrollTrigger: {
+                trigger: card,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: true,
+              },
+            });
+
+            const enter = () => {
+              gsap.to(cursor, { autoAlpha: 1, scale: 1, duration: 0.25, overwrite: true });
+            };
+            const leave = () => {
+              gsap.to(cursor, { autoAlpha: 0, scale: 0.7, duration: 0.2, overwrite: true });
+            };
+            const move = (event) => {
+              cursorX?.(event.clientX);
+              cursorY?.(event.clientY);
+            };
+
+            card.addEventListener('pointerenter', enter);
+            card.addEventListener('pointerleave', leave);
+            card.addEventListener('pointermove', move);
+            cleanups.push(() => {
+              card.removeEventListener('pointerenter', enter);
+              card.removeEventListener('pointerleave', leave);
+              card.removeEventListener('pointermove', move);
+            });
+            card.style.setProperty('--stack-index', index);
+          });
+        } else {
+          gsap.set(section, { borderTopLeftRadius: 0, borderTopRightRadius: 0 });
+          gsap.fromTo(cards, { y: 32, autoAlpha: 0 }, {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.7,
+            stagger: 0.12,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 75%',
+              once: true,
+            },
+          });
+        }
+
+        gsap.fromTo('.projects-title-line', { yPercent: 110 }, {
+          yPercent: 0,
+          duration: 0.9,
+          stagger: 0.12,
+          ease: 'power4.out',
+          scrollTrigger: {
+            trigger: section,
+            start: 'top 78%',
+            once: true,
+          },
+        });
+
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top top',
+          end: 'bottom bottom',
+          onUpdate: (self) => {
+            const nextIndex = Math.min(
+              projects.length - 1,
+              Math.floor(self.progress * projects.length),
+            );
+            if (nextIndex !== activeIndex && counter) {
+              activeIndex = nextIndex;
+              counter.textContent = `${String(nextIndex + 1).padStart(2, '0')} / ${String(projects.length).padStart(2, '0')}`;
+            }
+            if (progressBar) gsap.set(progressBar, { scaleX: self.progress });
+          },
+        });
+
+        return () => {
+          cleanups.forEach((cleanup) => cleanup());
+          cleanups.length = 0;
+        };
+      },
+      section,
+    );
+
+    ScrollTrigger.refresh();
+
+    return () => {
+      cleanups.forEach((cleanup) => cleanup());
+      mm.revert();
+    };
+  }, []);
+
   return (
-    <section className="section projects-preview" id="projects">
+    <section className="section projects-preview projects-transition" id="projects" ref={sectionRef}>
       <div className="wrap">
-        <div className="section-head">
-          <ScrollReveal>
-            <p className="eyebrow"><span className="eyebrow-line" /> Projets</p>
-          </ScrollReveal>
-          <h2><TextReveal text="Mes réalisations récentes" /></h2>
+        <header className="projects-header">
+          <div className="projects-heading-copy">
+            <p className="eyebrow">
+              <span className="eyebrow-line" />
+              {isEnglish ? 'Selected work' : 'Projets sélectionnés'}
+            </p>
+            <h2 className="projects-heading">
+              <span className="projects-title-mask">
+                <span className="projects-title-line">
+                  {isEnglish ? 'Ideas, made' : 'Des idées, devenues'}
+                </span>
+              </span>
+              <span className="projects-title-mask">
+                <span className="projects-title-line projects-title-accent">
+                  {isEnglish ? 'real.' : 'réalité.'}
+                </span>
+              </span>
+            </h2>
+          </div>
+          <div className="projects-progress" aria-live="polite">
+            <span className="projects-progress-count" ref={counterRef}>
+              01 / {String(projects.length).padStart(2, '0')}
+            </span>
+            <span className="projects-progress-track" aria-hidden="true">
+              <span className="projects-progress-fill" ref={progressRef} />
+            </span>
+            <span className="projects-progress-label">
+              {isEnglish ? 'Scroll to explore' : 'Défiler pour explorer'}
+            </span>
+          </div>
+        </header>
+
+        <div className="projects-stack">
+          {projects.map((project) => {
+            const title = localized(project.title, language);
+            return (
+              <article className="project-card-editorial" key={project.num}>
+                <div className="project-card-copy">
+                  <div className="project-card-meta">
+                    <span className="project-card-index">{project.num}</span>
+                    <span>{localized(project.category, language)}</span>
+                    <span>{project.year}</span>
+                  </div>
+                  <h3 className="project-card-title">{title}</h3>
+                  <p className="project-card-description">
+                    {localized(project.desc, language)}
+                  </p>
+                  <ul className="project-card-tags" aria-label={isEnglish ? 'Technologies' : 'Technologies'}>
+                    {project.tags.map((tag) => <li key={tag}>{tag}</li>)}
+                  </ul>
+                  <a
+                    className="project-card-link"
+                    href="/projets"
+                    aria-label={isEnglish ? `Explore ${title}` : `Découvrir ${title}`}
+                  >
+                    {isEnglish ? 'Explore project' : 'Découvrir le projet'}
+                    <i className="bi bi-arrow-up-right" aria-hidden="true" />
+                  </a>
+                </div>
+                <figure className="project-card-visual">
+                  <div className="project-image-parallax">
+                    <img
+                      className="project-image-zoom"
+                      src={project.img}
+                      alt={localized(project.alt, language)}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  </div>
+                  <figcaption className="project-image-caption">
+                    <span>{project.num}</span>
+                    <span>{title}</span>
+                  </figcaption>
+                </figure>
+              </article>
+            );
+          })}
         </div>
 
-        <motion.div
-          className="projects-grid-editorial"
-          variants={grid}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.1 }}
-        >
-          {projects.map((p) => (
-            <motion.article key={p.title} className="project-card-editorial" variants={card}>
-              <span className="project-num">{p.num}</span>
-              <motion.figure
-                className="project-figure-editorial"
-                whileHover={{ scale: 1.02 }}
-                transition={{ duration: 0.4, ease: 'easeOut' }}
-              >
-                <ParallaxImage src={p.img} alt={p.alt} speed={0.06} />
-                <motion.div
-                  className="project-overlay"
-                  initial={{ opacity: 0 }}
-                  whileHover={{ opacity: 1 }}
-                  transition={{ duration: 0.3 }}
-                >
-                  <div className="project-links">
-                    <a href="#" className="project-link">Voir le code</a>
-                    <a href="#" className="project-link demo-link">Démo live</a>
-                  </div>
-                </motion.div>
-              </motion.figure>
-              <div className="project-body">
-                <div className="project-tags">
-                  {p.tags.map((t) => <span key={t} className="project-tag">{t}</span>)}
-                </div>
-                <h3 className="project-title">{p.title}</h3>
-                <p className="project-description">{p.desc}</p>
-              </div>
-            </motion.article>
-          ))}
-        </motion.div>
-
-        <ScrollReveal delay={0.4}>
-          <div className="projects-cta-row">
-            <motion.a
-              className="btn btn-main btn-lg"
-              href="/projets"
-              whileHover={{ scale: 1.05, boxShadow: '0 0 30px rgba(232,197,71,0.3)' }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <i className="bi bi-grid-3x3-gap-fill" /> Tous mes projets
-            </motion.a>
-            <motion.a
-              className="btn btn-ghost btn-lg"
-              href="/contact"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.97 }}
-            >
-              <i className="bi bi-envelope-fill" /> Me contacter
-            </motion.a>
-          </div>
-        </ScrollReveal>
+        <div className="projects-footer">
+          <p>{isEnglish ? 'A closer look at the complete portfolio' : 'Découvrez le portfolio complet'}</p>
+          <a className="projects-all-link" href="/projets">
+            {isEnglish ? 'View all projects' : 'Voir tous les projets'}
+            <i className="bi bi-arrow-right" aria-hidden="true" />
+          </a>
+        </div>
+      </div>
+      <div className="projects-cursor" ref={cursorRef} aria-hidden="true">
+        <span>{isEnglish ? 'View' : 'Voir'}</span>
+        <i className="bi bi-arrow-up-right" />
       </div>
     </section>
   );
