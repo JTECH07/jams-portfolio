@@ -94,7 +94,7 @@
     rel="noopener noreferrer"
     aria-label="Discuter avec moi sur WhatsApp"
     data-fr="Discutons !"
-    data-en="Chat on WhatsApp"
+    data-en="Let's chat !"
   >
     <span class="floating-whatsapp-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
     <span class="floating-whatsapp-label">Discutons sur WhatsApp</span>
