@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'motion/react';
 import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import './SkillsSection.css';
+import useLanguage from '../../useLanguage';
 
 const DEVICON = name =>
   `https://cdn.jsdelivr.net/gh/devicons/devicon/icons/${name}/${name}-original.svg`;
@@ -118,7 +119,16 @@ const SkillRing = ({ level, color }) => (
 );
 
 export default function SkillsSection() {
+  const isEnglish = useLanguage() === 'en';
   const reduced = useReducedMotion();
+  const categoryDescriptions = isEnglish
+    ? [
+      'Fast, accessible, responsive interfaces.',
+      'Reliable APIs and maintainable business logic.',
+      'Mobile apps and structured data.',
+      'A clean workflow from design to deployment.',
+    ]
+    : CATEGORIES.map((category) => category.description);
 
   return (
     <section className="section skills-bento-section" id="skills">
@@ -132,17 +142,18 @@ export default function SkillsSection() {
         <div className="section-head skills-bento-head">
           <ScrollReveal>
             <p className="eyebrow">
-              <span className="eyebrow-line" /> Compétences
+              <span className="eyebrow-line" /> {isEnglish ? 'Skills' : 'Compétences'}
             </p>
           </ScrollReveal>
           <h2>
-            <TextReveal text="Mon arsenal" />{' '}
-            <TextReveal text="technique" delay={0.12} className="text-accent" />
+            <TextReveal text={isEnglish ? 'My technical' : 'Mon arsenal'} />{' '}
+            <TextReveal text={isEnglish ? 'toolkit' : 'technique'} delay={0.12} className="text-accent" />
           </h2>
           <ScrollReveal delay={0.2}>
             <p>
-              Une stack choisie pour livrer des produits fiables : du composant d’interface
-              à la base de données, en passant par le déploiement.
+              {isEnglish
+                ? 'A carefully chosen stack for reliable products — from interface components and databases to deployment.'
+                : 'Une stack choisie pour livrer des produits fiables : du composant d’interface à la base de données, en passant par le déploiement.'}
             </p>
           </ScrollReveal>
         </div>
@@ -169,7 +180,7 @@ export default function SkillsSection() {
                 </span>
                 <div>
                   <h3>{category.title}</h3>
-                  <p>{category.description}</p>
+                  <p>{categoryDescriptions[categoryIndex]}</p>
                 </div>
                 <span className="skills-bento-card-count">
                   {String(category.techs.length).padStart(2, '0')}
@@ -221,11 +232,12 @@ export default function SkillsSection() {
         <ScrollReveal delay={0.25}>
           <div className="skills-bento-footer">
             <p>
-              <i className="bi bi-lightning-charge-fill" /> Toujours en veille : j’apprends
-              une techno quand elle sert réellement le produit.
+              <i className="bi bi-lightning-charge-fill" /> {isEnglish
+                ? 'Always learning: I adopt a technology when it genuinely benefits the product.'
+                : 'Toujours en veille : j’apprends une techno quand elle sert réellement le produit.'}
             </p>
             <a className="btn btn-outline" href="/competences">
-              Voir le détail <i className="bi bi-arrow-right" />
+              {isEnglish ? 'Explore skills' : 'Voir le détail'} <i className="bi bi-arrow-right" />
             </a>
           </div>
         </ScrollReveal>
