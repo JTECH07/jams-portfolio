@@ -3,6 +3,7 @@ import { motion, useScroll, useTransform } from 'motion/react';
 import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import MagneticButton from '../ui/MagneticButton';
+import useLanguage from '../../useLanguage';
 
 const tags = [
   { icon: 'bi-boxes', label: 'Laravel' },
@@ -12,6 +13,7 @@ const tags = [
 ];
 
 export default function AboutSection() {
+  const isEnglish = useLanguage() === 'en';
   const ref = useRef(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const imgY = useTransform(scrollYProgress, [0, 1], [30, -30]);
@@ -30,11 +32,11 @@ export default function AboutSection() {
         <div className="section-head" style={{ textAlign: 'center', marginBottom: 48 }}>
           <ScrollReveal>
             <p className="eyebrow" style={{ justifyContent: 'center' }}>
-              <span className="eyebrow-line" /> À propos
+              <span className="eyebrow-line" /> {isEnglish ? 'About' : 'À propos'}
             </p>
           </ScrollReveal>
           <h2 className="about-title" style={{ textAlign: 'center' }}>
-            Mais <TextReveal text="qui suis-je" delay={0.1} className="text-accent" /> ?
+            {isEnglish ? 'Who ' : 'Mais '}<TextReveal text={isEnglish ? 'am I' : 'qui suis-je'} delay={0.1} className="text-accent" />{isEnglish ? '?' : ' ?'}
           </h2>
         </div>
 
@@ -42,14 +44,15 @@ export default function AboutSection() {
           <div className="about-me-text">
             <ScrollReveal>
               <h3 className="about-subtitle">
-                Salut, moi c'est <span className="about-name">Joseph ALAYE</span> <i className="bi bi-hand-index-thumb-fill about-wave-icon" />
+                {isEnglish ? 'Hi, I’m ' : "Salut, moi c'est "}<span className="about-name">Joseph ALAYE</span> <i className="bi bi-hand-index-thumb-fill about-wave-icon" />
               </h3>
             </ScrollReveal>
 
             <ScrollReveal delay={0.1}>
               <p className="about-paragraph">
-                Développeur Full-Stack basé à <strong>Porto-Novo, Bénin</strong>.
-                Je crée des applications web et mobiles <strong>performantes</strong>, de la maquette au déploiement.
+                {isEnglish
+                  ? <>A Full-Stack Developer based in <strong>Porto-Novo, Benin</strong>. I build <strong>high-performance</strong> web and mobile applications, from design to deployment.</>
+                  : <>Développeur Full-Stack basé à <strong>Porto-Novo, Bénin</strong>. Je crée des applications web et mobiles <strong>performantes</strong>, de la maquette au déploiement.</>}
               </p>
             </ScrollReveal>
 
@@ -57,15 +60,15 @@ export default function AboutSection() {
               <div className="about-stats">
                 <div className="about-stat">
                   <span className="about-stat-num">3+</span>
-                  <span className="about-stat-label">Ans d'expérience</span>
+                  <span className="about-stat-label">{isEnglish ? 'Years of experience' : "Ans d'expérience"}</span>
                 </div>
                 <div className="about-stat">
                   <span className="about-stat-num">15+</span>
-                  <span className="about-stat-label">Projets livrés</span>
+                  <span className="about-stat-label">{isEnglish ? 'Projects delivered' : 'Projets livrés'}</span>
                 </div>
                 <div className="about-stat">
                   <span className="about-stat-num">99%</span>
-                  <span className="about-stat-label">Satisfaction</span>
+                  <span className="about-stat-label">{isEnglish ? 'Satisfaction' : 'Satisfaction'}</span>
                 </div>
               </div>
             </ScrollReveal>
@@ -91,10 +94,10 @@ export default function AboutSection() {
             <ScrollReveal delay={0.4}>
               <div className="btn-row" style={{ marginTop: 24 }}>
                 <MagneticButton strength={0.2}>
-                  <a className="btn btn-main" href="/contact"><i className="bi bi-envelope" /> Me contacter</a>
+                  <a className="btn btn-main" href="/contact"><i className="bi bi-envelope" /> {isEnglish ? 'Get in touch' : 'Me contacter'}</a>
                 </MagneticButton>
                 <MagneticButton strength={0.2}>
-                  <a className="btn btn-outline" href="/a-propos"><i className="bi bi-arrow-right" /> En savoir plus</a>
+                  <a className="btn btn-outline" href="/profil"><i className="bi bi-arrow-right" /> {isEnglish ? 'Learn more' : 'En savoir plus'}</a>
                 </MagneticButton>
               </div>
             </ScrollReveal>
@@ -120,7 +123,7 @@ export default function AboutSection() {
               <i className="bi bi-code-slash" />
               <div>
                 <strong>Clean code</strong>
-                <span>Architecture maintenable</span>
+                <span>{isEnglish ? 'Maintainable architecture' : 'Architecture maintenable'}</span>
               </div>
             </motion.div>
 
@@ -128,7 +131,7 @@ export default function AboutSection() {
               <i className="bi bi-lightning-charge-fill" />
               <div>
                 <strong>Fast delivery</strong>
-                <span>Délais respectés</span>
+                <span>{isEnglish ? 'On-time delivery' : 'Délais respectés'}</span>
               </div>
             </motion.div>
           </div>
