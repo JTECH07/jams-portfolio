@@ -4,6 +4,7 @@ import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import MagneticButton from '../ui/MagneticButton';
 import ParallaxImage from '../ui/ParallaxImage';
+import useLanguage from '../../useLanguage';
 
 const services = [
   {
@@ -43,6 +44,16 @@ const item = {
 };
 
 export default function ServicesSection() {
+  const isEnglish = useLanguage() === 'en';
+  const displayedServices = isEnglish
+    ? [
+      { ...services[0], title: 'Websites', desc: 'Showcase sites, e-commerce, and platforms — from design to deployment.' },
+      { ...services[1], title: 'Mobile apps', desc: 'Native and cross-platform apps with Flutter for iOS and Android.' },
+      { ...services[2], title: 'UI/UX Design', desc: 'Intuitive, polished interfaces focused on real user needs.' },
+      { ...services[3], title: 'AI & Automation', desc: 'AI integrations and workflow automation.' },
+    ]
+    : services;
+
   return (
     <section className="section services-section" style={{ background: 'var(--bg)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
       <div className="section-bg-image" aria-hidden="true">
@@ -54,10 +65,10 @@ export default function ServicesSection() {
         <div className="section-head" style={{ textAlign: 'center', marginBottom: 48 }}>
           <ScrollReveal>
             <p className="eyebrow" style={{ justifyContent: 'center' }}>
-              <span className="eyebrow-line" /> Services
+              <span className="eyebrow-line" /> {isEnglish ? 'Services' : 'Services'}
             </p>
           </ScrollReveal>
-          <h2 style={{ textAlign: 'center' }}><TextReveal text="Ce que je peux faire pour vous" /></h2>
+          <h2 style={{ textAlign: 'center' }}><TextReveal text={isEnglish ? 'How I can help' : 'Ce que je peux faire pour vous'} /></h2>
         </div>
 
         <motion.div
@@ -67,7 +78,7 @@ export default function ServicesSection() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.2 }}
         >
-          {services.map((s) => (
+          {displayedServices.map((s) => (
             <motion.a
               key={s.title}
               href={s.href}
@@ -96,12 +107,12 @@ export default function ServicesSection() {
           <div className="btn-row services-cta-row">
             <MagneticButton strength={0.2}>
               <a className="btn btn-main btn-lg" href="/contact">
-                <i className="bi bi-rocket-takeoff" /> Démarrer un projet
+                <i className="bi bi-rocket-takeoff" /> {isEnglish ? 'Start a project' : 'Démarrer un projet'}
               </a>
             </MagneticButton>
             <MagneticButton strength={0.2}>
               <a className="btn btn-ghost btn-lg" href="/contact">
-                <i className="bi bi-envelope-fill" /> Me contacter
+                <i className="bi bi-envelope-fill" /> {isEnglish ? 'Get in touch' : 'Me contacter'}
               </a>
             </MagneticButton>
           </div>
