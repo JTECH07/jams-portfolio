@@ -2,6 +2,7 @@ import React from 'react';
 import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import MagneticButton from '../ui/MagneticButton';
+import useLanguage from '../../useLanguage';
 
 const highlights = [
   { icon: 'bi-lightning-charge-fill', label: 'Réponse sous 24h' },
@@ -10,6 +11,11 @@ const highlights = [
 ];
 
 export default function ContactCtaSection() {
+  const isEnglish = useLanguage() === 'en';
+  const displayedHighlights = isEnglish
+    ? ['Replies within 24 hours', 'Porto-Novo, Benin', 'Remote projects']
+    : highlights.map((highlight) => highlight.label);
+
   return (
     <section className="section contact-cta-section" id="contact-cta">
       <div className="section-bg-image" aria-hidden="true">
@@ -35,31 +41,31 @@ export default function ContactCtaSection() {
         <div className="contact-cta-content">
           <ScrollReveal>
             <span className="contact-cta-badge">
-              <span className="contact-cta-badge-dot" /> Disponible pour de nouveaux projets
+              <span className="contact-cta-badge-dot" /> {isEnglish ? 'Available for new projects' : 'Disponible pour de nouveaux projets'}
             </span>
           </ScrollReveal>
 
           <a className="contact-cta-eyebrow" href="/contact">
-            Contactez-moi
+            {isEnglish ? 'Get in touch' : 'Contactez-moi'}
           </a>
 
           <h2 className="contact-cta-title">
-            <TextReveal text="Un projet en tête ?" />
+            <TextReveal text={isEnglish ? 'Have a project in mind?' : 'Un projet en tête ?'} />
           </h2>
 
           <ScrollReveal delay={0.1}>
             <p className="contact-cta-lead">
-              Vous avez un projet en tête ? Je suis disponible pour discuter de vos besoins et
-              vous aider à concrétiser vos idées. N'hésitez pas à me contacter pour toute
-              question ou demande de collaboration.
+              {isEnglish
+                ? 'Have a project in mind? I’m available to discuss your needs and help bring your ideas to life. Get in touch with any questions or collaboration requests.'
+                : "Vous avez un projet en tête ? Je suis disponible pour discuter de vos besoins et vous aider à concrétiser vos idées. N'hésitez pas à me contacter pour toute question ou demande de collaboration."}
             </p>
           </ScrollReveal>
 
           <ScrollReveal delay={0.2}>
             <ul className="contact-cta-highlights">
-              {highlights.map(h => (
+              {highlights.map((h, index) => (
                 <li key={h.label}>
-                  <i className={`bi ${h.icon}`} /> {h.label}
+                  <i className={`bi ${h.icon}`} /> {displayedHighlights[index]}
                 </li>
               ))}
             </ul>
@@ -69,7 +75,7 @@ export default function ContactCtaSection() {
             <div className="btn-row contact-cta-actions">
               <MagneticButton strength={0.2}>
                 <a className="btn btn-main btn-lg" href="/contact">
-                  <i className="bi bi-envelope-fill" /> Démarrer un projet
+                  <i className="bi bi-envelope-fill" /> {isEnglish ? 'Start a project' : 'Démarrer un projet'}
                 </a>
               </MagneticButton>
               <MagneticButton strength={0.2}>
@@ -79,7 +85,7 @@ export default function ContactCtaSection() {
                   target="_blank"
                   rel="noopener"
                 >
-                  <i className="bi bi-whatsapp" /> Discuter sur WhatsApp
+                  <i className="bi bi-whatsapp" /> {isEnglish ? 'Chat on WhatsApp' : 'Discuter sur WhatsApp'}
                 </a>
               </MagneticButton>
             </div>
@@ -87,7 +93,7 @@ export default function ContactCtaSection() {
 
           <ScrollReveal delay={0.4}>
             <p className="contact-cta-mail">
-              Ou par e-mail : <a href="mailto:alayejoseph1@gmail.com">alayejoseph1@gmail.com</a>
+              {isEnglish ? 'Or email me: ' : 'Ou par e-mail : '}<a href="mailto:alayejoseph1@gmail.com">alayejoseph1@gmail.com</a>
             </p>
           </ScrollReveal>
         </div>
