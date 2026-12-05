@@ -1,10 +1,11 @@
 import React from 'react';
 import { motion } from 'motion/react';
 import AnimatedCounter from '../ui/AnimatedCounter';
+import useLanguage from '../../useLanguage';
 
 const facts = [
   { value: 15, suffix: '+', label: 'Projets réalisés' },
-  { value: 99, suffix: '%', label: 'Clients satisfaits' },
+  { value: 98, suffix: '%', label: 'Clients satisfaits' },
   { value: 12, suffix: '+', label: 'Technologies' },
   { value: 3, suffix: '+', label: "Années d'expérience" },
 ];
@@ -16,6 +17,14 @@ const item = {
 };
 
 export default function FactsSection() {
+  const isEnglish = useLanguage() === 'en';
+  const displayedFacts = facts.map((fact, index) => ({
+    ...fact,
+    label: isEnglish
+      ? ['Projects delivered', 'Client satisfaction', 'Technologies', 'Years of experience'][index]
+      : fact.label,
+  }));
+
   return (
     <section className="section" style={{ padding: '80px 0', background: 'var(--bg-soft)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
       <div className="wrap">
@@ -26,7 +35,7 @@ export default function FactsSection() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.3 }}
         >
-          {facts.map((f) => (
+          {displayedFacts.map((f) => (
             <motion.article key={f.label} className="fact fact-big" variants={item}>
               <div className="fact-number">
                 <AnimatedCounter target={f.value} suffix={f.suffix} />
