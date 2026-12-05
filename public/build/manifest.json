@@ -1,20 +1,72 @@
 {
-  "resources/css/app.css": {
-    "file": "assets/app-COX94nBC.css",
-    "name": "app",
-    "names": [
-      "app.css"
+  "_ScrollReveal-B_hThgfU.js": {
+    "file": "assets/ScrollReveal-B_hThgfU.js",
+    "name": "ScrollReveal",
+    "imports": [
+      "resources/js/app.jsx",
+      "_use-reduced-motion-H3x4P18t.js"
+    ]
+  },
+  "_use-reduced-motion-H3x4P18t.js": {
+    "file": "assets/use-reduced-motion-H3x4P18t.js",
+    "name": "use-reduced-motion",
+    "imports": [
+      "resources/js/app.jsx"
+    ]
+  },
+  "resources/js/App.jsx": {
+    "file": "assets/App-CkKwXOWf.js",
+    "name": "App",
+    "src": "resources/js/App.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ScrollReveal-B_hThgfU.js",
+      "_use-reduced-motion-H3x4P18t.js"
     ],
-    "src": "resources/css/app.css",
-    "isEntry": true
+    "css": [
+      "assets/App-B6Lj-kTb.css"
+    ]
   },
   "resources/js/app.jsx": {
-    "file": "assets/app-z4KUs5Aj.js",
+    "file": "assets/app-CcJgmqtA.js",
     "name": "app",
     "src": "resources/js/app.jsx",
     "isEntry": true,
+    "dynamicImports": [
+      "resources/js/App.jsx",
+      "resources/js/components/sections/ProjectsShowcase.jsx",
+      "resources/js/components/sections/DepthRibbon.jsx"
+    ],
     "css": [
-      "assets/app-BBtijqE6.css"
+      "assets/app-B8gH1vjF.css"
+    ]
+  },
+  "resources/js/components/sections/DepthRibbon.jsx": {
+    "file": "assets/DepthRibbon-BUydJ4Yw.js",
+    "name": "DepthRibbon",
+    "src": "resources/js/components/sections/DepthRibbon.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_use-reduced-motion-H3x4P18t.js"
+    ],
+    "css": [
+      "assets/DepthRibbon-CqN-QgKo.css"
+    ]
+  },
+  "resources/js/components/sections/ProjectsShowcase.jsx": {
+    "file": "assets/ProjectsShowcase-B0_TJ6Ns.js",
+    "name": "ProjectsShowcase",
+    "src": "resources/js/components/sections/ProjectsShowcase.jsx",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.jsx",
+      "_ScrollReveal-B_hThgfU.js",
+      "_use-reduced-motion-H3x4P18t.js"
+    ],
+    "css": [
+      "assets/ProjectsShowcase-988ZHj0K.css"
     ]
   }
 }
