@@ -6,7 +6,7 @@ import './ScrollExpand.css';
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const smoothstep = (edge0, edge1, x) => { const t = clamp((x - edge0) / (edge1 - edge0 || 1e-6), 0, 1); return t * t * (3 - 2 * t); };
 
-const ScrollExpand = ({ src = '', mediaType = 'image', poster = '', alt = '', title = '', scrollHint = '', startWidth = 42, startHeight = 58, startRadius = 24, endRadius = 0, mediaZoom = 1.35, scrollDistance = 1.2, holdDistance = 0.35, smoothing = 0.1, overlayScrim = 0.45, useWindowScroll = false, enabled = true, children, className = '', style, ...rest }) => {
+const ScrollExpand = ({ src = '', mediaType = 'image', poster = '', alt = '', title = '', scrollHint = '', startWidth = 42, startHeight = 58, startRadius = 24, endRadius = 0, mediaZoom = 1.35, scrollDistance = 1.2, holdDistance = 0.35, smoothing = 0.1, overlayScrim = 0.45, useWindowScroll = false, enabled = true, transitionDepth = false, children, className = '', style, ...rest }) => {
   const rootRef = useRef(null);
   const trackRef = useRef(null);
   const stageRef = useRef(null);
@@ -76,6 +76,7 @@ const ScrollExpand = ({ src = '', mediaType = 'image', poster = '', alt = '', ti
           {scrollHint ? <div ref={hintRef} className="scroll-expand__hint">{scrollHint}</div> : null}
         </div>
       </div>
+      {transitionDepth ? <div className="projects-depth-shade" aria-hidden="true" /> : null}
     </div>
   );
 };
