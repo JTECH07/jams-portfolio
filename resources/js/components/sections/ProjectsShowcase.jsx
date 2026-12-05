@@ -4,6 +4,7 @@ import CircularCarousel from '../ui/CircularCarousel';
 import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import './ProjectsShowcase.css';
+import useLanguage from '../../useLanguage';
 
 const CATEGORIES = [
   { id: 'all', label: 'Tous' },
@@ -333,7 +334,7 @@ const useMediaQuery = query => {
   return matches;
 };
 
-const Gallery = ({ project, reduced }) => {
+const Gallery = ({ project, reduced, isEnglish }) => {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -364,7 +365,7 @@ const Gallery = ({ project, reduced }) => {
           <motion.img
             key={project.images[index]}
             src={project.images[index]}
-            alt={`${project.title} — visuel ${index + 1}`}
+            alt={`${project.title} — ${isEnglish ? 'visual' : 'visuel'} ${index + 1}`}
             initial={{ opacity: 0, scale: 1.04 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
@@ -379,7 +380,7 @@ const Gallery = ({ project, reduced }) => {
               type="button"
               className="project-study-nav prev"
               onClick={() => go(-1)}
-              aria-label="Image précédente"
+              aria-label={isEnglish ? 'Previous image' : 'Image précédente'}
             >
               <i className="bi bi-arrow-left" />
             </button>
@@ -387,7 +388,7 @@ const Gallery = ({ project, reduced }) => {
               type="button"
               className="project-study-nav next"
               onClick={() => go(1)}
-              aria-label="Image suivante"
+              aria-label={isEnglish ? 'Next image' : 'Image suivante'}
             >
               <i className="bi bi-arrow-right" />
             </button>
@@ -400,14 +401,14 @@ const Gallery = ({ project, reduced }) => {
       </div>
 
       {project.images.length > 1 && (
-        <div className="project-study-thumbs" role="tablist" aria-label="Galerie du projet">
+        <div className="project-study-thumbs" role="tablist" aria-label={isEnglish ? 'Project gallery' : 'Galerie du projet'}>
           {project.images.map((image, thumbIndex) => (
             <button
               key={image}
               type="button"
               role="tab"
               aria-selected={thumbIndex === index}
-              aria-label={`Afficher le visuel ${thumbIndex + 1}`}
+              aria-label={`${isEnglish ? 'Show image' : 'Afficher le visuel'} ${thumbIndex + 1}`}
               className={`project-study-thumb ${thumbIndex === index ? 'active' : ''}`}
               onClick={() => setIndex(thumbIndex)}
             >
@@ -421,6 +422,7 @@ const Gallery = ({ project, reduced }) => {
 };
 
 export default function ProjectsShowcase() {
+  const isEnglish = useLanguage() === 'en';
   const [filter, setFilter] = useState('all');
   const [selected, setSelected] = useState(0);
   const reduced = useReducedMotion();
@@ -451,6 +453,16 @@ export default function ProjectsShowcase() {
   );
 
   const cardWidth = isMobile ? 132 : isTablet ? 170 : 210;
+  const categoryLabels = isEnglish
+    ? {
+      all: 'All',
+      site: 'Websites',
+      'app-web': 'Web applications',
+      'app-mobile': 'Mobile applications',
+      console: 'Console projects',
+      design: 'Design / Prototypes',
+    }
+    : CATEGORY_LABEL;
 
   const selectProject = (_, index) => {
     setSelected(index);
@@ -470,22 +482,23 @@ export default function ProjectsShowcase() {
         <div className="section-head projects-showcase-head">
           <ScrollReveal>
             <p className="eyebrow">
-              <span className="eyebrow-line" /> Projets
+              <span className="eyebrow-line" /> {isEnglish ? 'Projects' : 'Projets'}
             </p>
           </ScrollReveal>
           <h2>
-            <TextReveal text="Des idées devenues" />{' '}
-            <TextReveal text="produits" delay={0.12} className="text-accent" />
+            <TextReveal text={isEnglish ? 'Ideas turned into' : 'Des idées devenues'} />{' '}
+            <TextReveal text={isEnglish ? 'products' : 'produits'} delay={0.12} className="text-accent" />
           </h2>
           <ScrollReveal delay={0.2}>
             <p>
-              Explorez mes réalisations comme un carrousel : sélectionnez un projet pour
-              découvrir son contexte, la solution mise en place et le résultat obtenu.
+              {isEnglish
+                ? 'Explore my work as a carousel: select a project to discover its context, solution, and results.'
+                : 'Explorez mes réalisations comme un carrousel : sélectionnez un projet pour découvrir son contexte, la solution mise en place et le résultat obtenu.'}
             </p>
           </ScrollReveal>
         </div>
 
-        <div className="projects-filters" role="tablist" aria-label="Filtrer les projets">
+        <div className="projects-filters" role="tablist" aria-label={isEnglish ? 'Filter projects' : 'Filtrer les projets'}>
           {CATEGORIES.map(category => (
             <button
               key={category.id}
@@ -495,7 +508,7 @@ export default function ProjectsShowcase() {
               className={`projects-filter ${filter === category.id ? 'active' : ''}`}
               onClick={() => setFilter(category.id)}
             >
-              {category.label}
+              {categoryLabels[category.id]}
             </button>
           ))}
         </div>
@@ -525,13 +538,13 @@ export default function ProjectsShowcase() {
         </div>
 
         <p className="projects-carousel-hint">
-          <i className="bi bi-hand-index-thumb" /> Glissez le carrousel ou cliquez sur une carte
+          <i className="bi bi-hand-index-thumb" /> {isEnglish ? 'Drag the carousel or click a card' : 'Glissez le carrousel ou cliquez sur une carte'}
         </p>
 
         {project && (
           <div className="project-study" ref={detailRef}>
             <div className="project-study-gallery-col">
-              <Gallery project={project} reduced={Boolean(reduced)} />
+              <Gallery project={project} reduced={Boolean(reduced)} isEnglish={isEnglish} />
             </div>
 
             <div className="project-study-content">
@@ -542,7 +555,7 @@ export default function ProjectsShowcase() {
                 transition={{ duration: 0.55, ease: [0.21, 0.47, 0.32, 0.98] }}
               >
                 <span className="project-study-kicker">
-                  {CATEGORY_LABEL[project.category] || 'Projet'}
+                  {categoryLabels[project.category] || (isEnglish ? 'Project' : 'Projet')}
                 </span>
                 <h3>{project.title}</h3>
                 <p className="project-study-description">{project.description}</p>
@@ -556,7 +569,7 @@ export default function ProjectsShowcase() {
                 <dl className="project-study-steps">
                   <div>
                     <dt>
-                      <span className="project-study-step-num">01</span> Contexte
+                      <span className="project-study-step-num">01</span> {isEnglish ? 'Context' : 'Contexte'}
                     </dt>
                     <dd>{project.study.context}</dd>
                   </div>
@@ -568,7 +581,7 @@ export default function ProjectsShowcase() {
                   </div>
                   <div>
                     <dt>
-                      <span className="project-study-step-num">03</span> Résultat
+                      <span className="project-study-step-num">03</span> {isEnglish ? 'Results' : 'Résultat'}
                     </dt>
                     <dd>{project.study.result}</dd>
                   </div>
@@ -586,7 +599,7 @@ export default function ProjectsShowcase() {
                     </a>
                   )}
                   <a className="btn btn-outline" href="/contact">
-                    <i className="bi bi-chat-dots" /> Discuter du projet
+                    <i className="bi bi-chat-dots" /> {isEnglish ? 'Discuss this project' : 'Discuter du projet'}
                   </a>
                 </div>
               </motion.div>
@@ -596,9 +609,9 @@ export default function ProjectsShowcase() {
 
         <ScrollReveal delay={0.2}>
           <div className="projects-showcase-cta">
-            <p>Une idée proche de ces réalisations ?</p>
+            <p>{isEnglish ? 'Have an idea like one of these?' : 'Une idée proche de ces réalisations ?'}</p>
             <a className="btn btn-main btn-lg" href="/contact">
-              <i className="bi bi-envelope" /> Démarrer un projet
+              <i className="bi bi-envelope" /> {isEnglish ? 'Start a project' : 'Démarrer un projet'}
             </a>
           </div>
         </ScrollReveal>
