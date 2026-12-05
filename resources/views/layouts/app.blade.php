@@ -34,7 +34,7 @@
   <meta name="theme-color" content="#0F172A" />
   <meta name="csrf-token" content="{{ csrf_token() }}">
   @viteReactRefresh
-  @vite(['resources/css/app.css', 'resources/js/app.jsx'])
+  @vite(['resources/js/app.jsx'])
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@300;400;500;700&display=swap" rel="stylesheet" />
@@ -85,6 +85,20 @@
   </main>
 
   @include('partials.footer')
+
+  <a
+    class="floating-whatsapp"
+    id="floatingWhatsApp"
+    href="https://wa.me/22969423587"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Discuter avec moi sur WhatsApp"
+    data-fr="Discutons !"
+    data-en="Chat on WhatsApp"
+  >
+    <span class="floating-whatsapp-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+    <span class="floating-whatsapp-label">Discutons sur WhatsApp</span>
+  </a>
 
   <button class="theme-toggle" id="themeToggle" aria-label="Changer de thème">
     <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
