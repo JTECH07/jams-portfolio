@@ -1,122 +1,198 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import ScrollReveal from '../ui/ScrollReveal';
-import TextReveal from '../ui/TextReveal';
-import MagneticButton from '../ui/MagneticButton';
-import ParallaxImage from '../ui/ParallaxImage';
+import React, { useEffect, useRef, useState } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import useLanguage from '../../useLanguage';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const services = [
   {
     icon: 'bi-globe2',
-    title: 'Sites Web',
-    desc: 'Sites vitrines, e-commerce, plateformes — de la maquette au déploiement.',
+    title: { fr: 'Développement web', en: 'Web development' },
+    description: {
+      fr: 'Des expériences web rapides et évolutives, pensées pour vos utilisateurs et vos objectifs.',
+      en: 'Fast, scalable web experiences designed around your users and business goals.',
+    },
+    deliverables: {
+      fr: ['Sites vitrines', 'E-commerce', 'Applications web', 'API & intégrations'],
+      en: ['Showcase websites', 'E-commerce', 'Web applications', 'APIs & integrations'],
+    },
+    image: '/images/Site Stats-cuate.svg',
     href: '/services',
-    img: '/images/Site Stats-cuate.svg',
   },
   {
-    icon: 'bi-phone-fill',
-    title: 'Applications Mobile',
-    desc: 'Apps natives et cross-platform avec Flutter pour iOS et Android.',
+    icon: 'bi-phone',
+    title: { fr: 'Applications mobiles', en: 'Mobile applications' },
+    description: {
+      fr: 'Des applications iOS et Android intuitives, conçues pour rester fluides au quotidien.',
+      en: 'Intuitive iOS and Android apps built to feel effortless in everyday use.',
+    },
+    deliverables: {
+      fr: ['Flutter', 'iOS & Android', 'Prototypage', 'Publication'],
+      en: ['Flutter', 'iOS & Android', 'Prototyping', 'App publishing'],
+    },
+    image: '/images/Course app.gif',
     href: '/services',
-    img: '/images/Course app.gif',
   },
   {
-    icon: 'bi-palette-fill',
-    title: 'UI/UX Design',
-    desc: "Interfaces intuitives et esthétiques centrées sur l'expérience utilisateur.",
+    icon: 'bi-bezier2',
+    title: { fr: 'Design UI/UX', en: 'UI/UX design' },
+    description: {
+      fr: 'Des interfaces claires et cohérentes qui transforment les parcours complexes en gestes simples.',
+      en: 'Clear, cohesive interfaces that turn complex journeys into simple interactions.',
+    },
+    deliverables: {
+      fr: ['Recherche UX', 'Wireframes', 'Design system', 'Prototypes'],
+      en: ['UX research', 'Wireframes', 'Design systems', 'Prototypes'],
+    },
+    image: '/images/Website Creator.gif',
     href: '/services',
-    img: '/images/Website Creator.gif',
   },
   {
-    icon: 'bi-robot',
-    title: 'IA & Automatisation',
-    desc: "Intégration d'IA et automatisation de workflows.",
+    icon: 'bi-cpu',
+    title: { fr: 'IA & automatisation', en: 'AI & automation' },
+    description: {
+      fr: 'Des outils intelligents et des workflows automatisés pour gagner du temps sans perdre le contrôle.',
+      en: 'Smart tools and automated workflows that save time without losing control.',
+    },
+    deliverables: {
+      fr: ['Intégration IA', 'Automatisation', 'Assistants', 'Analyse de données'],
+      en: ['AI integration', 'Workflow automation', 'Assistants', 'Data analysis'],
+    },
+    image: '/images/artificial-intelligence-animate.svg',
     href: '/services',
-    img: '/images/artificial-intelligence-animate.svg',
   },
 ];
 
-const container = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } };
-const item = {
-  hidden: { opacity: 0, y: 40 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98] } },
-};
-
 export default function ServicesSection() {
   const isEnglish = useLanguage() === 'en';
-  const displayedServices = isEnglish
-    ? [
-      { ...services[0], title: 'Websites', desc: 'Showcase sites, e-commerce, and platforms — from design to deployment.' },
-      { ...services[1], title: 'Mobile apps', desc: 'Native and cross-platform apps with Flutter for iOS and Android.' },
-      { ...services[2], title: 'UI/UX Design', desc: 'Intuitive, polished interfaces focused on real user needs.' },
-      { ...services[3], title: 'AI & Automation', desc: 'AI integrations and workflow automation.' },
-    ]
-    : services;
+  const sectionRef = useRef(null);
+  const titleRef = useRef(null);
+  const dividerRef = useRef(null);
+  const listRef = useRef(null);
+  const [activeService, setActiveService] = useState(null);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const title = titleRef.current;
+    const divider = dividerRef.current;
+    const list = listRef.current;
+    if (!section || !title || !divider || !list) return undefined;
+
+    const rows = gsap.utils.toArray('.service-row', list);
+    const media = gsap.matchMedia();
+
+    media.add(
+      {
+        motion: '(prefers-reduced-motion: no-preference)',
+        reducedMotion: '(prefers-reduced-motion: reduce)',
+      },
+      ({ conditions }) => {
+        if (conditions.reducedMotion) {
+          gsap.set([title, divider, ...rows], { clearProps: 'all' });
+          return undefined;
+        }
+
+        gsap.fromTo(title, { yPercent: 110 }, {
+          yPercent: 0,
+          duration: 0.9,
+          ease: 'power4.out',
+          scrollTrigger: { trigger: section, start: 'top 76%', once: true },
+        });
+        gsap.fromTo(divider, { scaleX: 0 }, {
+          scaleX: 1,
+          duration: 0.9,
+          ease: 'power3.inOut',
+          scrollTrigger: { trigger: section, start: 'top 70%', once: true },
+        });
+        gsap.fromTo(rows, { y: 38, autoAlpha: 0 }, {
+          y: 0,
+          autoAlpha: 1,
+          duration: 0.72,
+          stagger: 0.12,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: list, start: 'top 78%', once: true },
+        });
+
+        return undefined;
+      },
+      section,
+    );
+
+    ScrollTrigger.refresh();
+    return () => media.revert();
+  }, []);
+
+  const resetActive = (event) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setActiveService(null);
+  };
 
   return (
-    <section className="section services-section" style={{ background: 'var(--bg)', borderTop: '1px solid var(--line)', borderBottom: '1px solid var(--line)' }}>
-      <div className="section-bg-image" aria-hidden="true">
-        <img src="/images/code.jpg" alt="" loading="lazy" />
-        <div className="section-bg-overlay" />
-      </div>
-
-      <div className="wrap" style={{ position: 'relative', zIndex: 1 }}>
-        <div className="section-head" style={{ textAlign: 'center', marginBottom: 48 }}>
-          <ScrollReveal>
-            <p className="eyebrow" style={{ justifyContent: 'center' }}>
-              <span className="eyebrow-line" /> {isEnglish ? 'Services' : 'Services'}
-            </p>
-          </ScrollReveal>
-          <h2 style={{ textAlign: 'center' }}><TextReveal text={isEnglish ? 'How I can help' : 'Ce que je peux faire pour vous'} /></h2>
-        </div>
-
-        <motion.div
-          className="services-grid"
-          variants={container}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, amount: 0.2 }}
-        >
-          {displayedServices.map((s) => (
-            <motion.a
-              key={s.title}
-              href={s.href}
-              className="service-card-link"
-              variants={item}
-              whileHover={{ y: -8 }}
-              transition={{ type: 'spring', stiffness: 300, damping: 25 }}
-            >
-              <div className="service-card glass">
-                <div className="service-card-img">
-                  <img src={s.img} alt={s.title} loading="lazy" />
-                  <div className="service-card-img-overlay" />
-                </div>
-                <div className="service-icon">
-                  <i className={`bi ${s.icon}`} />
-                </div>
-                <h4>{s.title}</h4>
-                <p>{s.desc}</p>
-                <span className="service-arrow"><i className="bi bi-arrow-right" /></span>
-              </div>
-            </motion.a>
-          ))}
-        </motion.div>
-
-        <ScrollReveal delay={0.4} style={{ marginTop: 48 }}>
-          <div className="btn-row services-cta-row">
-            <MagneticButton strength={0.2}>
-              <a className="btn btn-main btn-lg" href="/contact">
-                <i className="bi bi-rocket-takeoff" /> {isEnglish ? 'Start a project' : 'Démarrer un projet'}
-              </a>
-            </MagneticButton>
-            <MagneticButton strength={0.2}>
-              <a className="btn btn-ghost btn-lg" href="/contact">
-                <i className="bi bi-envelope-fill" /> {isEnglish ? 'Get in touch' : 'Me contacter'}
-              </a>
-            </MagneticButton>
+    <section className="section services-section" id="services" ref={sectionRef}>
+      <div className="services-orbit services-orbit-one" aria-hidden="true" />
+      <div className="services-orbit services-orbit-two" aria-hidden="true" />
+      <div className="wrap services-layout">
+        <header className="services-intro">
+          <p className="services-eyebrow">
+            <span className="services-eyebrow-dot" />
+            {isEnglish ? 'Capabilities / 01—04' : 'Expertises / 01—04'}
+          </p>
+          <div className="services-title-mask">
+            <h2 className="services-title" ref={titleRef}>
+              {isEnglish ? <>A good idea<br /><em>deserves more.</em></> : <>Une bonne idée<br /><em>mérite mieux.</em></>}
+            </h2>
           </div>
-        </ScrollReveal>
+          <div className="services-divider" ref={dividerRef} />
+          <p className="services-intro-copy">
+            {isEnglish
+              ? 'From the first sketch to the final launch, I bring design and technology together to make useful things feel exceptional.'
+              : "Du premier croquis au lancement, je réunis design et technologie pour rendre l'utile exceptionnel."}
+          </p>
+          <a className="services-contact-link" href="/contact">
+            {isEnglish ? 'Let’s talk about your project' : 'Parlons de votre projet'}
+            <i className="bi bi-arrow-up-right" aria-hidden="true" />
+          </a>
+          <span className="services-section-index" aria-hidden="true">01 — 04</span>
+        </header>
+
+        <div className={`services-list${activeService !== null ? ' has-active' : ''}`} ref={listRef}>
+          {services.map((service, index) => {
+            const title = service.title[isEnglish ? 'en' : 'fr'];
+            return (
+              <a
+                className={`service-row${activeService === index ? ' is-active' : ''}`}
+                href={service.href}
+                key={service.title.fr}
+                onPointerEnter={() => setActiveService(index)}
+                onPointerLeave={resetActive}
+                onFocus={() => setActiveService(index)}
+                onBlur={resetActive}
+              >
+                <span className="service-row-number">{String(index + 1).padStart(2, '0')}</span>
+                <div className="service-row-main">
+                  <div className="service-row-heading">
+                    <i className={`bi ${service.icon}`} aria-hidden="true" />
+                    <h3>{title}</h3>
+                  </div>
+                  <p className="service-row-description">
+                    {service.description[isEnglish ? 'en' : 'fr']}
+                  </p>
+                  <ul className="service-deliverables" aria-label={isEnglish ? 'Deliverables' : 'Prestations'}>
+                    {service.deliverables[isEnglish ? 'en' : 'fr'].map((deliverable) => (
+                      <li key={deliverable}>{deliverable}</li>
+                    ))}
+                  </ul>
+                </div>
+                <span className="service-row-preview" aria-hidden="true">
+                  <img src={service.image} alt="" loading="eager" decoding="async" />
+                </span>
+                <span className="service-row-arrow" aria-hidden="true">
+                  <i className="bi bi-arrow-up-right" />
+                </span>
+              </a>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
