@@ -68,6 +68,7 @@ export default function ProjectsSection() {
   const language = useLanguage();
   const isEnglish = language === 'en';
   const sectionRef = useRef(null);
+  const exitStageRef = useRef(null);
   const cursorRef = useRef(null);
   const progressRef = useRef(null);
   const counterRef = useRef(null);
@@ -77,7 +78,10 @@ export default function ProjectsSection() {
     if (!section) return undefined;
 
     const previousSection = section.previousElementSibling;
+    const servicesSection = section.parentElement?.querySelector('.services-section')
+      ?? section.nextElementSibling;
     const depthShade = previousSection?.querySelector('.projects-depth-shade');
+    const exitStage = exitStageRef.current;
 
     const cards = gsap.utils.toArray('.project-card-editorial', section);
     const cursor = cursorRef.current;
@@ -93,11 +97,12 @@ export default function ProjectsSection() {
 
     mm.add(
       {
-        desktop: '(min-width: 769px)',
-        mobile: '(max-width: 768px)',
+        desktop: '(min-width: 769px) and (prefers-reduced-motion: no-preference)',
+        mobile: '(max-width: 768px) and (prefers-reduced-motion: no-preference)',
+        reducedMotion: '(prefers-reduced-motion: reduce)',
       },
       (context) => {
-        const { desktop } = context.conditions;
+        const { desktop, mobile } = context.conditions;
         const sectionTransition = {
           trigger: section,
           start: 'top bottom',
@@ -180,7 +185,7 @@ export default function ProjectsSection() {
             });
             card.style.setProperty('--stack-index', index);
           });
-        } else {
+        } else if (mobile) {
           gsap.set(section, { borderTopLeftRadius: 0, borderTopRightRadius: 0 });
           gsap.fromTo(cards, { y: 32, autoAlpha: 0 }, {
             y: 0,
@@ -194,19 +199,63 @@ export default function ProjectsSection() {
               once: true,
             },
           });
+        } else {
+          gsap.set(section, { borderTopLeftRadius: 0, borderTopRightRadius: 0 });
+          gsap.set(cards, { y: 0, autoAlpha: 1 });
+          gsap.set(section.querySelectorAll('.projects-title-line'), { yPercent: 0 });
+          if (progressBar) gsap.set(progressBar, { scaleX: 0 });
         }
 
-        gsap.fromTo('.projects-title-line', { yPercent: 110 }, {
-          yPercent: 0,
-          duration: 0.9,
-          stagger: 0.12,
-          ease: 'power4.out',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 78%',
-            once: true,
-          },
-        });
+        if (desktop || mobile) {
+          gsap.fromTo(section.querySelectorAll('.projects-title-line'), { yPercent: 110 }, {
+            yPercent: 0,
+            duration: 0.9,
+            stagger: 0.12,
+            ease: 'power4.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 78%',
+              once: true,
+            },
+          });
+        }
+
+        if ((desktop || mobile) && exitStage && servicesSection) {
+          const exitTimeline = gsap.timeline({
+            scrollTrigger: {
+              trigger: exitStage,
+              start: 'top top',
+              end: desktop ? '+=100%' : '+=72%',
+              scrub: true,
+              pin: exitStage,
+              pinSpacing: false,
+              anticipatePin: 1,
+              invalidateOnRefresh: true,
+            },
+          });
+
+          exitTimeline
+            .fromTo(exitStage, {
+              xPercent: 0,
+              scale: 1,
+              autoAlpha: 1,
+            }, {
+              xPercent: -100,
+              scale: 0.96,
+              autoAlpha: 0.9,
+              ease: 'none',
+            }, 0)
+            .fromTo(servicesSection, {
+              clipPath: 'inset(0% 0% 0% 100%)',
+              xPercent: desktop ? 5 : 3,
+            }, {
+              clipPath: 'inset(0% 0% 0% 0%)',
+              xPercent: 0,
+              ease: 'none',
+            }, 0);
+        } else if (servicesSection) {
+          gsap.set(servicesSection, { clearProps: 'clipPath,transform' });
+        }
 
         ScrollTrigger.create({
           trigger: section,
@@ -330,6 +379,21 @@ export default function ProjectsSection() {
             <i className="bi bi-arrow-right" aria-hidden="true" />
           </a>
         </div>
+      </div>
+      <div className="projects-exit-stage" ref={exitStageRef}>
+        <div className="projects-exit-glow" aria-hidden="true" />
+        <div className="projects-exit-copy">
+          <p className="projects-exit-kicker">
+            <span className="projects-exit-line" />
+            {isEnglish ? 'The next chapter' : 'Le prochain chapitre'}
+          </p>
+          <h2>{isEnglish ? 'Built around your next big idea.' : 'Conçu autour de votre prochaine idée.'}</h2>
+          <span className="projects-exit-next">
+            {isEnglish ? '01 — Services' : '01 — Services'}
+            <i className="bi bi-arrow-down-right" aria-hidden="true" />
+          </span>
+        </div>
+        <span className="projects-exit-index" aria-hidden="true">01 / 02</span>
       </div>
       <div className="projects-cursor" ref={cursorRef} aria-hidden="true">
         <span>{isEnglish ? 'View' : 'Voir'}</span>
