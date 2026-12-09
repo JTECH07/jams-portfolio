@@ -1,9 +1,13 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { motion } from 'motion/react';
 import ScrollReveal from '../ui/ScrollReveal';
 import TextReveal from '../ui/TextReveal';
 import ParallaxImage from '../ui/ParallaxImage';
 import useLanguage from '../../useLanguage';
+
+gsap.registerPlugin(ScrollTrigger);
 
 const features = [
   {
@@ -42,6 +46,7 @@ const features = [
 
 export default function ValueSection() {
   const isEnglish = useLanguage() === 'en';
+  const sectionRef = useRef(null);
   const displayedFeatures = isEnglish
     ? [
       { ...features[0], title: 'Fast delivery', desc: 'Clear timelines from day one. You receive regular updates and always know where your project stands.', statLabel: 'delivered on time' },
@@ -51,8 +56,98 @@ export default function ValueSection() {
     ]
     : features;
 
+  useEffect(() => {
+    const section = sectionRef.current;
+    const stats = document.querySelector('.facts-section');
+    if (!section || !stats) return undefined;
+
+    const media = gsap.matchMedia();
+    media.add(
+      {
+        desktop: '(min-width: 769px) and (prefers-reduced-motion: no-preference)',
+        mobile: '(max-width: 768px) and (prefers-reduced-motion: no-preference)',
+        reduced: '(prefers-reduced-motion: reduce)',
+      },
+      ({ conditions }) => {
+        if (conditions.reduced) {
+          gsap.set([stats, section], { clearProps: 'transform,opacity,clipPath,filter' });
+          return undefined;
+        }
+
+        const header = section.querySelector('.value-header');
+        const cards = gsap.utils.toArray('.value-feature-card', section);
+
+        if (conditions.mobile) {
+          gsap.fromTo([header, ...cards], { y: 36, autoAlpha: 0 }, {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: 'power3.out',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 82%',
+              once: true,
+            },
+          });
+          return undefined;
+        }
+
+        gsap.set(stats, { xPercent: 0, x: 0, y: 0, scale: 1, filter: 'brightness(1)', borderRadius: 0 });
+
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: stats,
+            start: 'top top',
+            endTrigger: section,
+            end: 'top top',
+            scrub: 1,
+            pin: stats,
+            pinSpacing: false,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        timeline
+          .fromTo(stats, { scale: 1, y: 0, borderRadius: 0, filter: 'brightness(1)' }, {
+            scale: 0.82,
+            y: -18,
+            borderRadius: 28,
+            filter: 'brightness(.58)',
+            ease: 'none',
+          }, 0)
+          .fromTo(section, { clipPath: 'inset(100% 0 0 0)', yPercent: 8, autoAlpha: 0.2 }, {
+            clipPath: 'inset(0% 0 0 0)',
+            yPercent: 0,
+            autoAlpha: 1,
+            ease: 'none',
+          }, 0)
+          .fromTo(header, { y: 70, autoAlpha: 0 }, {
+            y: 0,
+            autoAlpha: 1,
+            duration: 0.4,
+            ease: 'power2.out',
+          }, 0.45)
+          .fromTo(cards, { y: 55, autoAlpha: 0, scale: 0.94 }, {
+            y: 0,
+            autoAlpha: 1,
+            scale: 1,
+            duration: 0.5,
+            stagger: 0.08,
+            ease: 'power3.out',
+          }, 0.58);
+
+        return undefined;
+      },
+    );
+
+    ScrollTrigger.refresh();
+    return () => media.revert();
+  }, []);
+
   return (
-    <section className="section value-section" id="pourquoi">
+    <section ref={sectionRef} className="section value-section" id="pourquoi">
       {/* Image de fond subtile */}
       <div className="section-bg-image" aria-hidden="true">
         <img src="/images/desktop_code.jpg" alt="" loading="lazy" />
