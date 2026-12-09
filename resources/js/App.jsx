@@ -2,8 +2,7 @@ import React from 'react';
 import ScrollExpand from './components/ScrollExpand';
 import HeroSection from './components/sections/HeroSection';
 import ProjectsSection from './components/sections/ProjectsSection';
-import ServicesSection from './components/sections/ServicesSection';
-import FactsSection from './components/sections/FactsSection';
+import ServicesStatsTransition from './components/sections/ServicesStatsTransition';
 import ValueSection from './components/sections/ValueSection';
 import AboutSection from './components/sections/AboutSection';
 import SkillsSection from './components/sections/SkillsSection';
@@ -39,8 +38,7 @@ export default function App() {
         </p>
       </ScrollExpand>
       <ProjectsSection />
-      <ServicesSection />
-      <FactsSection />
+      <ServicesStatsTransition />
       <ValueSection />
       <AboutSection />
       <SkillsSection />
